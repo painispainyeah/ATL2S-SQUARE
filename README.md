@@ -237,3 +237,8 @@ Areas for further development include:
 ---
 
 **ATL2S SQUARE** · i386 · Legacy BIOS · C++ / NASM Assembly · 0.2.0-dev
+
+
+## Wiki
+
+The [SQUARE wiki](wiki/Home.md) contains BIOS bootloader, kernel, storage, shell, and development guides.
