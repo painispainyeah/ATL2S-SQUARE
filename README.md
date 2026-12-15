@@ -78,6 +78,8 @@ The current shell provides:
 Filesystem commands require A2FS to be mounted. The shell and filesystem are early implementations with small fixed-size buffers and other development limits.
 
 ## ATL2S formats
+For the detailed BIOS boot, kernel, shell, and storage guides, see the [SQUARE documentation index](documentation/README.md).
+
 
 ### A2BP – ATL2S Boot Protocol
 
