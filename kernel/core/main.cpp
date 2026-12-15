@@ -1,50 +1,32 @@
-
 #include <stdint.h>
-
 #include "console.hpp"
 #include "../../system/shell/shell.hpp"
+#include "../include/atl2s/ring3.hpp"
 
-static void square_halt()
-{
+static void square_halt() {
     console_write("System halted.\n");
-
-    for (;;)
-    {
-        __asm__ __volatile__("cli; hlt");
-    }
+    for (;;) __asm__ __volatile__("cli; hlt");
 }
 
-static void square_reboot()
-{
+static void square_reboot() {
     console_write("Rebooting...\n");
-
     uint8_t status = 0x02;
-
     while (status & 0x02)
-    {
-        __asm__ __volatile__(
-            "inb $0x64,%0"
-            : "=a"(status)
-        );
-    }
-
-    __asm__ __volatile__(
-        "outb %0,$0x64"
-        :
-        : "a"((uint8_t)0xFE)
-    );
-
+        __asm__ __volatile__("inb $0x64,%0" : "=a"(status));
+    __asm__ __volatile__("outb %0,$0x64" : : "a"((uint8_t)0xFE));
     square_halt();
 }
 
-extern "C" void kernel_main(void* boot)
-{
+extern "C" void kernel_main(void* boot) {
     (void)boot;
-
     console_clear();
-
     console_write("ATL2S SQUARE kernel 0.2.0-dev\n");
-    console_write("A2BP boot handoff received.\n\n");
+    console_write("A2BP boot handoff received.\n");
+
+    if (ATL2S::Arch::initialize_userspace())
+        console_write("[RING3] i386 user-mode environment initialized.\n\n");
+    else
+        console_write("[RING3] User-mode initialization failed.\n\n");
 
     shell_run(
         "SQUARE",
