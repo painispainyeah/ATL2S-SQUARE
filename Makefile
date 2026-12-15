@@ -158,7 +158,7 @@ tools:
 # --------------------------------------------------
 
 run: image
-	qemu-system-i386 -drive format=raw,file=$(BUILD)/SQUARE.img -m 16M
+	qemu-system-i386 -drive file=build/A2FS.img,format=raw,if=none,id=a2fs -drive file=build/SQUARE.img,format=raw,if=none,id=square -device ide-hd,drive=a2fs,bus=ide.0,unit=0 -device ide-hd,drive=square,bus=ide.0,unit=1,bootindex=1 -m 16M
 
 # --------------------------------------------------
 # Clean

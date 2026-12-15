@@ -1,6 +1,7 @@
 .section .text
 .code32
 .extern i386_exception_dispatch
+.extern i386_syscall_dispatch
 .extern ring3_saved_esp
 .extern ring3_exit_code
 
@@ -91,14 +92,23 @@ i386_isr128:
     pushl %esp
     call i386_syscall_dispatch
     addl $4, %esp
+
+    /* Exit is handled by returning directly to the saved kernel stack. */
     cmpl $0xA2E00001, 28(%esp)
     je i386_syscall_exit
+
+    /*
+     * Restore the user data selectors without destroying the syscall result.
+     * AX is part of EAX, which carries the return value back to Ring 3.
+     */
     popal
+    pushl %eax
     movw $0x23, %ax
     movw %ax, %ds
     movw %ax, %es
     movw %ax, %fs
     movw %ax, %gs
+    popl %eax
     iret
 
 i386_syscall_exit:
@@ -128,7 +138,7 @@ i386_enter_user:
     pushfl
     popl %ecx
     andl $0xFFFFBFFF, %ecx
-    andl $0xFFFFFDFF, %ecx   /* keep IF clear until IRQ gates are installed */
+    andl $0xFFFFFDFF, %ecx   /* Keep IF clear: keyboard input is polled. */
     orl $0x2, %ecx
     pushl %ecx
     pushl $0x1B
